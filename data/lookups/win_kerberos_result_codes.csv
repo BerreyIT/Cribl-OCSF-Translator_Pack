@@ -4,6 +4,7 @@ status_code,status_id,status_detail,description
 0x7,2,KDC_ERR_S_PRINCIPAL_UNKNOWN,Server (service) not found in the Kerberos database
 0xc,2,KDC_ERR_POLICY,Requested start time is later than end time or a policy rejected the request
 0xe,2,KDC_ERR_ETYPE_NOTSUPP,KDC has no support for the encryption type
+0x10,2,KDC_ERR_PADATA_TYPE_NOSUPP,KDC has no support for the pre-authentication data type (often a smart card logon problem)
 0x12,2,KDC_ERR_CLIENT_REVOKED,Account is disabled / expired / locked out
 0x17,2,KDC_ERR_KEY_EXPIRED,Password has expired
 0x18,2,KDC_ERR_PREAUTH_FAILED,Pre-authentication failed (usually a bad password)

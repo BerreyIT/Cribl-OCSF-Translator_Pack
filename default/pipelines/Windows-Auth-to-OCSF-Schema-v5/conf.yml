@@ -1,0 +1,372 @@
+output: default
+streamtags: []
+groups: {}
+asyncFuncTimeout: 1000
+functions:
+  - id: comment
+    filter: "true"
+    conf:
+      comment: Required OCSF Attributes below (up to the next comment). Nested OCSF
+        names use __ as a stand-in for '.' and are converted back by the last
+        function.
+  - id: eval
+    filter: "true"
+    conf:
+      printUndefineds: false
+      add:
+        - disabled: false
+          name: time
+          value: Math.round(_time * 1000)
+        - disabled: false
+          name: metadata__version
+          value: '"1.10.0"'
+        - disabled: false
+          name: metadata__product__name
+          value: '"Microsoft Windows"'
+        - disabled: false
+          name: category_uid
+          value: "3"
+        - disabled: false
+          name: class_uid
+          value: "3002"
+        - disabled: false
+          name: severity_id
+          value: "1"
+        - disabled: false
+          name: metadata__product__vendor_name
+          value: '"Microsoft"'
+    description: Static OCSF Auth Mappings/Field Creations
+  - id: rename
+    filter: Number(EventID) == 4648
+    conf:
+      wildcardDepth: 5
+      baseFields: []
+      rename:
+        - currentName: TargetServerName
+          newName: dst_endpoint__hostname
+        - currentName: Computer
+          newName: src_endpoint__hostname
+        - currentName: TargetInfo
+          newName: service__name
+    description: "4648 only. Must run before the Computer rename below: 4648 is
+      logged on the source machine, so Computer is the source here"
+  - id: rename
+    filter: "true"
+    conf:
+      wildcardDepth: 5
+      baseFields: []
+      rename:
+        - currentName: Computer
+          newName: dst_endpoint__hostname
+    description: All other events. On 4648, Computer was already renamed above, so
+      this does nothing
+  - id: rename
+    filter: "[4624, 4625, 4634, 4647, 4648, 4768, 4769, 4770, 4771,
+      4776].includes(Number(EventID))"
+    conf:
+      wildcardDepth: 5
+      rename:
+        - currentName: TargetUserName
+          newName: user__name
+        - newName: user__domain
+          currentName: TargetDomainName
+    description: user.domain is not required, but fits here
+  - id: eval
+    filter: user__name.includes("@")
+    conf:
+      printUndefineds: false
+      add:
+        - disabled: false
+          name: user__domain
+          value: "!user__domain ? user__name.split('@')[1] : user__domain"
+        - disabled: false
+          name: user__name
+          value: user__name.split('@')[0]
+  - id: lookup
+    filter: "true"
+    conf:
+      dbLookup: false
+      matchMode: exact
+      reloadPeriodSec: -1
+      inFields:
+        - eventField: EventID
+          lookupField: EventID
+      addToEvent: false
+      ignoreCase: true
+      outFields:
+        - lookupField: activity_name
+          eventField: activity_name
+        - lookupField: activity_id
+          eventField: activity_id
+        - lookupField: status_id
+          eventField: status_id
+        - lookupField: auth_protocol_id
+          eventField: auth_protocol_id
+        - lookupField: auth_protocol
+          eventField: auth_protocol
+      file: win_auth_event_map.csv
+  - id: eval
+    filter: "true"
+    conf:
+      printUndefineds: false
+      add:
+        - disabled: false
+          name: activity_id
+          value: Number(activity_id)
+        - disabled: false
+          name: status_id
+          value: "status_id === '' || status_id == null ? undefined : Number(status_id)"
+        - disabled: false
+          name: auth_protocol_id
+          value: "auth_protocol_id === '' || auth_protocol_id == null ? undefined :
+            Number(auth_protocol_id)"
+        - disabled: false
+          name: type_uid
+          value: class_uid * 100 + activity_id
+      remove: []
+    description: Lookup values arrive as strings; convert to integers before
+      computing type_uid
+  - id: comment
+    filter: "true"
+    conf:
+      comment: Recommended OCSF Attributes Below (up to the next comment)
+  - id: rename
+    filter: "true"
+    conf:
+      wildcardDepth: 5
+      rename:
+        - currentName: TargetLogonId
+          newName: session__uid
+        - currentName: WorkstationName
+          newName: src_endpoint__hostname
+        - currentName: Workstation
+          newName: src_endpoint__hostname
+    description: Filter is true, because only one of the fields will appear in an
+      event. Simplifies pipelines logic, increases filter processing by
+      miniscule amounts
+  - id: rename
+    filter: "true"
+    conf:
+      wildcardDepth: 5
+      rename:
+        - currentName: Channel
+          newName: '"metadata__log_name"'
+        - currentName: SystemTime
+          newName: '"metadata__original_time"'
+  - id: rename
+    filter: "[4624,4625,4648].includes(Number(EventID))"
+    conf:
+      wildcardDepth: 5
+      rename:
+        - currentName: SubjectUserName
+          newName: actor__user__name
+        - currentName: SubjectUserSid
+          newName: actor__user__uid
+        - currentName: SubjectLogonId
+          newName: actor__session__uid
+        - currentName: ProcessName
+          newName: actor__process__path
+  - id: eval
+    filter: "[4624,4625,4648].includes(Number(EventID))"
+    conf:
+      printUndefineds: false
+      add:
+        - disabled: false
+          name: actor__process__name
+          value: actor__process__path.split('\\').pop()
+        - disabled: false
+          name: actor__process__pid
+          value: Number(ProcessId)
+  - id: rename
+    filter: "[4624,4625,4634,4647].includes(Number(EventID))"
+    conf:
+      wildcardDepth: 5
+      rename:
+        - currentName: TargetUserSid
+          newName: '"user__uid"'
+  - id: rename
+    filter: "[4768,4769,4770,4771].includes(Number(EventID))"
+    conf:
+      wildcardDepth: 5
+      rename:
+        - currentName: ServiceName
+          newName: service__name
+        - currentName: ServiceSid
+          newName: service__uid
+  - id: lookup
+    filter: "[4624,4625,4634].includes(Number(EventID))"
+    conf:
+      dbLookup: false
+      matchMode: exact
+      reloadPeriodSec: -1
+      inFields:
+        - eventField: LogonType
+          lookupField: LogonType
+      addToEvent: false
+      ignoreCase: true
+      file: win_logon_type.csv
+      outFields:
+        - lookupField: logon_type_id
+          eventField: logon_type_id
+        - lookupField: logon_type
+          eventField: logon_type
+  - id: eval
+    filter: "[4624,4625].includes(Number(EventID))"
+    conf:
+      printUndefineds: false
+      keep: []
+      add:
+        - disabled: false
+          name: is_remote
+          value: "[3,8,10,12].includes(Number(LogonType))"
+  - id: lookup
+    filter: "[4624,4625].includes(Number(EventID))"
+    conf:
+      dbLookup: false
+      matchMode: exact
+      reloadPeriodSec: -1
+      inFields:
+        - eventField: AuthenticationPackageName
+          lookupField: AuthenticationPackageName
+      addToEvent: false
+      ignoreCase: true
+      file: win_auth_package_map.csv
+      outFields:
+        - lookupField: auth_protocol_id
+          eventField: auth_protocol_id
+        - lookupField: auth_protocol
+          eventField: auth_protocol
+  - id: eval
+    filter: "[4624,4625,4648,4768,4769,4770,4771].includes(Number(EventID))"
+    conf:
+      printUndefineds: false
+      add:
+        - disabled: false
+          value: "(IpAddress && IpAddress!='-') ? IpAddress.replace('::ffff:','') :
+            undefined"
+          name: src_endpoint__ip
+        - disabled: false
+          value: "Number(IpPort) > 0 ? Number(IpPort) : undefined"
+          name: src_endpoint__port
+  - id: eval
+    filter: EventID == "4625"
+    conf:
+      printUndefineds: false
+      add:
+        - disabled: false
+          name: status_code
+          value: "(Status.toLowerCase()=='0xc000006d' && SubStatus && SubStatus!='0x0') ?
+            SubStatus.toLowerCase() : Status.toLowerCase()"
+  - id: eval
+    filter: "[4768,4769,4771,4776].includes(Number(EventID))"
+    conf:
+      printUndefineds: false
+      add:
+        - disabled: false
+          name: status_code
+          value: Status.toLowerCase()
+  - id: lookup
+    filter: "[4625,4776].includes(Number(EventID))"
+    conf:
+      dbLookup: false
+      matchMode: exact
+      reloadPeriodSec: -1
+      inFields:
+        - eventField: status_code
+          lookupField: status_code
+      addToEvent: false
+      ignoreCase: false
+      file: win_ntstatus_codes.csv
+      outFields:
+        - lookupField: status_detail
+          eventField: status_detail
+        - lookupField: status_id
+          eventField: status_id
+  - id: lookup
+    filter: "[4768,4769,4771].includes(Number(EventID))"
+    conf:
+      dbLookup: false
+      matchMode: exact
+      reloadPeriodSec: -1
+      inFields:
+        - eventField: status_code
+          lookupField: status_code
+      addToEvent: false
+      ignoreCase: false
+      outFields:
+        - lookupField: status_detail
+          eventField: status_detail
+        - lookupField: status_id
+          eventField: status_id
+      file: win_kerberos_result_codes.csv
+  - id: eval
+    filter: "[4768,4771].includes(Number(EventID))"
+    conf:
+      printUndefineds: false
+      add:
+        - disabled: false
+          name: certificate__issuer
+          value: CertIssuerName || undefined
+        - disabled: false
+          name: certificate__serial_number
+          value: CertSerialNumber || undefined
+        - disabled: false
+          name: certificate__fingerprints
+          value: "CertThumbprint ? [{algorithm_id: 2, algorithm: 'SHA-1', value:
+            CertThumbprint}] : undefined"
+  - id: rename
+    filter: "[4768,4771].includes(Number(EventID))"
+    conf:
+      wildcardDepth: 5
+      rename:
+        - currentName: TargetSid
+          newName: '"user__uid"'
+  - id: eval
+    filter: "true"
+    conf:
+      printUndefineds: false
+      add:
+        - disabled: false
+          name: status_id
+          value: "status_id === '' || status_id == null ? undefined : Number(status_id)"
+        - disabled: false
+          name: auth_protocol_id
+          value: "auth_protocol_id === '' || auth_protocol_id == null ? undefined :
+            Number(auth_protocol_id)"
+        - disabled: false
+          name: logon_type_id
+          value: "logon_type_id === '' || logon_type_id == null ? undefined :
+            Number(logon_type_id)"
+        - disabled: false
+          name: status
+          value: 'status_id==1 ? "Success" : status_id==2 ? "Failure" : status_id==0 ?
+            "Unknown" : "Other"'
+    description: "After all lookups: convert IDs to numbers, then derive status from
+      the final status_id"
+  - id: comment
+    filter: "true"
+    conf:
+      comment: remove null & undefined & empty string values
+  - id: rename
+    filter: "true"
+    conf:
+      wildcardDepth: 5
+      renameExpr: '["undefined", "null", null, "", undefined, "-"].includes(value) ?
+        "Delete-Me_" + name : name'
+  - id: eval
+    filter: "true"
+    disabled: false
+    conf:
+      printUndefineds: false
+      remove:
+        - Delete-Me_*
+  - id: comment
+    filter: "true"
+    conf:
+      comment: "Final step: convert every __ in field names back to '.'"
+  - id: chain
+    filter: "true"
+    disabled: false
+    conf:
+      processor: flat-to-nested_ocsf
+description: ""

@@ -1,1 +1,1 @@
-{"name":"ocsf-translator","version":"0.0.2","displayName":"ocsf-translator","tags":{"streamtags":["OCSF","Windows"],"dataType":["logs"],"useCase":["enrichment"]},"exports":[]}
+{"name":"ocsf-translator","version":"0.0.5","displayName":"ocsf-translator","tags":{"streamtags":["OCSF","Windows"],"dataType":["logs"],"useCase":["enrichment"]},"exports":[]}

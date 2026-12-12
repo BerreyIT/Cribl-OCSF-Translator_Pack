@@ -1,0 +1,44 @@
+output: default
+streamtags: []
+groups: {}
+asyncFuncTimeout: 1000
+functions:
+  - id: comment
+    filter: "true"
+    conf:
+      comment: turns the ocsf flat fields into nested JSON field. Any field with "__"
+        (besides internal fields) may also be nested -- beware.
+  - id: code
+    filter: "true"
+    conf:
+      maxNumOfIterations: 5000
+      activeLogSampleRate: 1000
+      useUniqueLogChannel: true
+      code: "Object.keys(__e).forEach(k => {\r
+
+        \  if (k.startsWith('__') || !k.includes('__')) return;\r
+
+        \  const v = __e[k];\r
+
+        \  if (v === undefined || v === null || v === '') { delete __e[k];
+        return; }\r
+
+        \  const parts = k.split('__');\r
+
+        \  let o = __e;\r
+
+        \  for (let i = 0; i < parts.length - 1; i++) {\r
+
+        \    if (typeof o[parts[i]] !== 'object' || o[parts[i]] === null)
+        o[parts[i]] = {};\r
+
+        \    o = o[parts[i]];\r
+
+        \  }\r
+
+        \  o[parts[parts.length - 1]] = v;\r
+
+        \  delete __e[k];\r
+
+        });"
+description: ""
