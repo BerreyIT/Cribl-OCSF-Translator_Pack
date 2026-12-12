@@ -1,0 +1,14 @@
+status_code,status_id,status_detail,description
+0x0,1,SUCCESS,Success
+0x6,2,KDC_ERR_C_PRINCIPAL_UNKNOWN,Client (user) not found in the Kerberos database
+0x7,2,KDC_ERR_S_PRINCIPAL_UNKNOWN,Server (service) not found in the Kerberos database
+0xc,2,KDC_ERR_POLICY,Requested start time is later than end time or a policy rejected the request
+0xe,2,KDC_ERR_ETYPE_NOTSUPP,KDC has no support for the encryption type
+0x12,2,KDC_ERR_CLIENT_REVOKED,Account is disabled / expired / locked out
+0x17,2,KDC_ERR_KEY_EXPIRED,Password has expired
+0x18,2,KDC_ERR_PREAUTH_FAILED,Pre-authentication failed (usually a bad password)
+0x19,2,KDC_ERR_PREAUTH_REQUIRED,Additional pre-authentication required
+0x1f,2,KRB_AP_ERR_BAD_INTEGRITY,Integrity check on a decrypted field failed
+0x20,2,KRB_AP_ERR_TKT_EXPIRED,Ticket has expired
+0x25,2,KRB_AP_ERR_SKEW,Clock skew too great
+0x3c,2,KRB_ERR_GENERIC,Generic error

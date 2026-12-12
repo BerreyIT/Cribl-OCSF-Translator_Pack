@@ -1,0 +1,27 @@
+output: default
+streamtags: []
+groups: {}
+asyncFuncTimeout: 1000
+functions:
+  - id: eval
+    filter: "true"
+    conf:
+      printUndefineds: false
+      add:
+        - disabled: false
+          name: _raw
+          value: C.Text.parseWinEvent(_raw, [])
+  - id: flatten
+    filter: "true"
+    conf:
+      fields:
+        - _raw
+      prefix: ""
+      depth: 10
+      delimiter: _
+  - id: rename
+    filter: "true"
+    conf:
+      wildcardDepth: 5
+      renameExpr: name.replace(/_raw_Event_\w+_/, '')
+description: ""

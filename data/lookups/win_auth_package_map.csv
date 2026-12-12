@@ -1,0 +1,8 @@
+AuthenticationPackageName,auth_protocol_id,auth_protocol,notes
+Kerberos,2,Kerberos,
+NTLM,1,NTLM,
+MICROSOFT_AUTHENTICATION_PACKAGE_V1_0,1,NTLM,PackageName value on 4776
+Negotiate,99,Negotiate,Negotiate picks Kerberos or NTLM; if LmPackageName is not '-' the logon used NTLM
+WDigest,3,Digest,
+CloudAP,99,CloudAP,Entra ID / Azure AD cloud authentication
+Schannel,99,Schannel,Certificate-based TLS authentication

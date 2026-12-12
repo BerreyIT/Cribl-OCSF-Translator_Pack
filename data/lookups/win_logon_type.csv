@@ -1,0 +1,13 @@
+LogonType,logon_type_id,logon_type,windows_name
+2,2,Interactive,Interactive
+3,3,Network,Network
+4,4,Batch,Batch
+5,5,OS Service,Service
+7,7,Unlock,Unlock
+8,8,Network Cleartext,NetworkCleartext
+9,9,New Credentials,NewCredentials
+10,10,Remote Interactive,RemoteInteractive
+11,11,Cached Interactive,CachedInteractive
+12,12,Cached Remote Interactive,CachedRemoteInteractive
+13,13,Cached Unlock,CachedUnlock
+0,1,System,System (logged as 0 by the SYSTEM account at boot)

@@ -1,0 +1,18 @@
+status_code,status_id,status_detail,description
+0x0,1,SUCCESS,Success
+0xc0000064,2,USER_DOES_NOT_EXIST,User name does not exist
+0xc000006a,2,INVALID_CREDENTIALS,User name is correct but the password is wrong
+0xc000006d,2,LOGON_FAILURE,Generic failure (bad user name or authentication information); check SubStatus
+0xc000006e,2,ACCOUNT_RESTRICTION,Account restriction prevented logon
+0xc000006f,2,OUTSIDE_LOGON_HOURS,User tried to log on outside allowed hours
+0xc0000070,2,WORKSTATION_RESTRICTION,User tried to log on from a workstation that is not allowed
+0xc0000071,2,PASSWORD_EXPIRED,Password has expired
+0xc0000072,2,ACCOUNT_DISABLED,Account is disabled
+0xc0000133,2,CLOCK_SKEW,Clocks on the DC and the client are too far apart
+0xc000015b,2,LOGON_TYPE_NOT_GRANTED,User has not been granted the requested logon type
+0xc000018c,2,TRUST_FAILURE,Trust relationship between the primary domain and the trusted domain failed
+0xc0000192,2,NETLOGON_NOT_STARTED,Netlogon service was not started
+0xc0000193,2,ACCOUNT_EXPIRED,Account has expired
+0xc0000224,2,PASSWORD_MUST_CHANGE,User must change password at next logon
+0xc0000234,2,ACCOUNT_LOCKED_OUT,Account is locked out
+0xc0000413,2,AUTHENTICATION_FIREWALL,Machine is protected by an authentication firewall

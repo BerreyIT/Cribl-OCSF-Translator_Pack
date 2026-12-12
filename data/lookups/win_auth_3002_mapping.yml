@@ -1,0 +1,8 @@
+mode: memory
+id: win_auth_3002_mapping.csv
+size: 1731
+rows: 11
+version: cQuFHjNW
+tags: 4624,4625,4634,4647,4648,4679,4770,4771,4776
+description: Required Attributes for OCSF 3002 | double "__" should transformed
+  to a "." in the final rename function of a pipeline

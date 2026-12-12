@@ -1,0 +1,34 @@
+EventID,Cribl_Function,OCSF_Attribute,Source_Field_or_Value,Dynamic/Static,Lookup_Table,Transform,OCSF_Requirement,Notes
+*,Lookup,status_id,EventID,Dynamic,win_auth_event_map.csv,,recommended,Default per event; 4768/4769/4776 are overwritten by the status code lookups below
+*,Eval,status,status_id,Dynamic,,"({0:'Unknown',1:'Success',2:'Failure'})[status_id]",recommended,Caption of status_id
+*,Eval,timezone_offset,0,Static,,,recommended,Windows SystemTime is always UTC
+*,Rename,message,Message,Dynamic,,,recommended,Not in the event XML; only present if your collector renders the message
+4624;4625;4648,Rename,actor__user__name,SubjectUserName,Dynamic,,,recommended (sub-field: user=recommended; name=recommended),The account that requested the logon (often the machine account or SYSTEM)
+4624;4625;4648,Rename,actor__user__uid,SubjectUserSid,Dynamic,,,recommended (sub-field: user=recommended; uid=recommended),
+4624;4625;4648,Rename,actor__session__uid,SubjectLogonId,Dynamic,,,recommended (sub-field: session=recommended; uid=recommended),
+4624;4625;4648,Eval,actor__process__pid,ProcessId,Dynamic,,Number(ProcessId),recommended (sub-field: process=recommended; pid=recommended),Number() reads the 0x hex prefix (0x44c -> 1100)
+4624;4625;4648,Rename,actor__process__path,ProcessName,Dynamic,,,recommended (sub-field: process=recommended; path=recommended),
+4624;4625;4648,Eval,actor__process__name,actor__process__path,Dynamic,,"actor__process__path.replace(/^.*\\/, '')",recommended (sub-field: process=recommended; name=recommended),Run after the ProcessName -> actor__process__path Rename; keeps only the file name
+4624;4634;4647,Rename,session__uid,TargetLogonId,Dynamic,,,recommended (sub-field: uid=recommended),Join key between 4624 and 4634/4647
+4624;4625;4634,Lookup,logon_type_id,LogonType,Dynamic,win_logon_type.csv,,recommended,"Windows LogonType matches OCSF one to one except 0 (System), which OCSF numbers 1"
+4624;4625;4634,Lookup,logon_type,LogonType,Dynamic,win_logon_type.csv,,recommended,
+4624;4625,Eval,is_remote,LogonType,Dynamic,,"[3,8,10,12].includes(Number(LogonType))",recommended,Network / NetworkCleartext / RemoteInteractive / CachedRemoteInteractive
+4624;4625,Lookup,auth_protocol_id,AuthenticationPackageName,Dynamic,win_auth_package_map.csv,,recommended,"Negotiate maps to 99; if LmPackageName is not '-', the logon actually used NTLM"
+4624;4625,Lookup,auth_protocol,AuthenticationPackageName,Dynamic,win_auth_package_map.csv,,recommended,
+4768;4769;4770;4771;4776,Lookup,auth_protocol_id,EventID,Dynamic,win_auth_event_map.csv,,recommended,Kerberos (2) for 476x; NTLM (1) for 4776
+4768;4769;4770;4771;4776,Lookup,auth_protocol,EventID,Dynamic,win_auth_event_map.csv,,recommended,
+4624;4625;4648;4768;4769;4770;4771,Eval,src_endpoint__ip,IpAddress,Dynamic,,"(IpAddress && IpAddress!='-') ? IpAddress.replace('::ffff:','') : undefined",recommended (sub-field: ip=recommended),Strip the IPv4-mapped prefix and drop '-'
+4624;4625;4648;4768;4769;4770;4771,Eval,src_endpoint__port,IpPort,Dynamic,,Number(IpPort) > 0 ? Number(IpPort) : undefined,recommended (sub-field: port=recommended),Drop 0 and '-'
+4624;4625,Rename,src_endpoint__hostname,WorkstationName,Dynamic,,,recommended (sub-field: hostname=recommended),NetBIOS name of the client
+4776,Rename,src_endpoint__hostname,Workstation,Dynamic,,,recommended (sub-field: hostname=recommended),
+4648,Rename,src_endpoint__hostname,Computer,Dynamic,,,recommended (sub-field: hostname=recommended),4648 is logged on the source machine
+4648,Rename,service__name,TargetInfo,Dynamic,,,recommended (sub-field: name=recommended),
+4768;4769;4770;4771,Rename,service__name,ServiceName,Dynamic,,,recommended (sub-field: name=recommended),krbtgt for TGTs; the SPN account for service tickets
+4768;4769;4770,Rename,service__uid,ServiceSid,Dynamic,,,recommended (sub-field: uid=recommended),
+4625,Eval,status_code,Status,Dynamic,,(Status.toLowerCase()=='0xc000006d' && SubStatus && SubStatus!='0x0') ? SubStatus.toLowerCase() : Status.toLowerCase(),recommended,0xc000006d is a generic failure; SubStatus holds the real reason
+4768;4769;4771;4776,Eval,status_code,Status,Dynamic,,Status.toLowerCase(),recommended,Same for NTLM and Kerberos; the two code families split at the status_detail/status_id lookups. 4770 has no Status field
+4625;4776,Lookup,status_detail;status_id,status_code,Dynamic,win_ntstatus_codes.csv,,recommended,"One Lookup, two output fields. Overwrites the event-map status_id default; every non-0x0 code returns 2, so 4625 is unchanged"
+4768;4769;4771,Lookup,status_detail;status_id,status_code,Dynamic,win_kerberos_result_codes.csv,,recommended,"One Lookup, two output fields. Overwrites the event-map status_id default; 4771 only logs failures, so it stays 2"
+4768;4771,Eval,certificate__issuer,CertIssuerName,Dynamic,,CertIssuerName || undefined,recommended (sub-field: issuer=required),Only filled for smart card / PKINIT logons
+4768;4771,Eval,certificate__serial_number,CertSerialNumber,Dynamic,,CertSerialNumber || undefined,recommended (sub-field: serial_number=required),
+4768;4771,Eval,certificate__fingerprints,CertThumbprint,Dynamic,,"CertThumbprint ? [{algorithm_id: 2, algorithm: 'SHA-1', value: CertThumbprint}] : undefined",recommended (sub-field: fingerprints=recommended),Thumbprint is SHA-1

@@ -1,0 +1,10 @@
+PreAuthType,preauth_type_id,preauth_type,windows_name,notes
+0,1,None,Logon without pre-authentication,AS-REP roasting signal (DONT_REQ_PREAUTH set on the account)
+2,2,Encrypted Timestamp,PA-ENC-TIMESTAMP,Standard password logon
+11,99,PA-ETYPE-INFO,PA-ETYPE-INFO,
+15,3,Public Key,PA-PK-AS-REP_OLD,Smart card logon
+16,3,Public Key,PA-PK-AS-REQ,Smart card logon
+17,3,Public Key,PA-PK-AS-REP,Smart card logon
+19,99,PA-ETYPE-INFO2,PA-ETYPE-INFO2,
+20,99,PA-SVR-REFERRAL-INFO,PA-SVR-REFERRAL-INFO,
+138,4,Encrypted Challenge,PA-ENCRYPTED-CHALLENGE,Kerberos armoring (FAST)v

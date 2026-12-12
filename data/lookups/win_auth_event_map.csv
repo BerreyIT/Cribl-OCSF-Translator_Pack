@@ -1,0 +1,11 @@
+EventID,activity_id,activity_name,status_id,status_source,auth_protocol_id,auth_protocol,description,notes
+4624,1,Logon,1,static,,,An account was successfully logged on,auth_protocol comes from AuthenticationPackageName (win_auth_package_map.csv)
+4625,1,Logon,2,static,,,An account failed to log on,Failure reason comes from Status/SubStatus (win_ntstatus_codes.csv)
+4634,2,Logoff,1,static,,,An account was logged off,
+4647,2,Logoff,1,static,,,User initiated logoff,
+4648,1,Logon,0,static,,,A logon was attempted using explicit credentials,Event records the attempt only; outcome is unknown so status_id=0. Alternative: activity_id 7 (Account Switch) if you treat RunAs as a switch
+4768,3,Authentication Ticket,,status_code,2,Kerberos,A Kerberos authentication ticket (TGT) was requested,status_id comes from Status via win_kerberos_result_codes.csv
+4769,4,Service Ticket Request,,status_code,2,Kerberos,A Kerberos service ticket was requested,status_id comes from Status via win_kerberos_result_codes.csv
+4770,5,Service Ticket Renew,1,static,2,Kerberos,A Kerberos service ticket was renewed,Logged on success only
+4771,6,Preauth,2,static,2,Kerberos,Kerberos pre-authentication failed,Logged on failure only; reason comes from Status via win_kerberos_result_codes.csv
+4776,1,Logon,,status_code,1,NTLM,The computer attempted to validate the credentials for an account,NTLM credential validation (usually on a DC); status_id comes from Status via win_ntstatus_codes.csv

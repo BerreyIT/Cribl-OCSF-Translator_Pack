@@ -1,0 +1,15 @@
+sFBz2v:
+  sampleName: EventID_4624
+  created: 1797037647678
+  size: 2043
+  numEvents: 1
+0n1704:
+  sampleName: XmlWinEvent4624_Parsed
+  created: 1797038774199
+  size: 1456
+  numEvents: 1
+082POX:
+  sampleName: XmlWinEventLog_Auth-EventIDs_Parsed
+  created: 1797045830036
+  size: 11750
+  numEvents: 11

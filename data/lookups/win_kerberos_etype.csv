@@ -1,0 +1,8 @@
+TicketEncryptionType,algorithm_id,algorithm,key_length,windows_name,notes
+0x1,1,DES,56,DES-CBC-CRC,Disabled by default since Windows 7 / Server 2008 R2
+0x3,1,DES,56,DES-CBC-MD5,Disabled by default since Windows 7 / Server 2008 R2
+0x11,3,AES,128,AES128-CTS-HMAC-SHA1-96,
+0x12,3,AES,256,AES256-CTS-HMAC-SHA1-96,Expected modern default
+0x17,7,RC4,128,RC4-HMAC,Kerberoasting signal on 4769
+0x18,7,RC4,128,RC4-HMAC-EXP,
+0xffffffff,0,Unknown,,Audit failure,Shown when the request failed

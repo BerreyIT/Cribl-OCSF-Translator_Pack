@@ -1,0 +1,9 @@
+mode: memory
+id: win_auth_3002_mapping_reccomended.csv
+size: 5332
+version: iCkKQJIX
+rows: 33
+tags: 4624,4625,4634,4647,4648,4679,4770,4771,4776
+description: Recommended but actionable attributes (not including message) ||
+  The "__" in the names should be changed to "." in the final rename function of
+  a pipeline
